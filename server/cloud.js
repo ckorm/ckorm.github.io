@@ -18,12 +18,16 @@ db.exec(`CREATE TABLE IF NOT EXISTS cloud_verifications (
   nonce TEXT NOT NULL, verified_at INTEGER NOT NULL
 )`);
 
-// 密钥优先取 BUNDLE_KEY 环境变量（部署平台配置），否则读取本地构建密钥文件
-const key = process.env.BUNDLE_KEY
-  ? Buffer.from(process.env.BUNDLE_KEY.trim(), 'hex')
-  : (process.env.NETLIFY
-    ? (() => { throw new Error('缺少 BUNDLE_KEY 环境变量：Netlify Server 必须配置与前端密文包一致的密钥'); })()
-    : (fs.existsSync(KEY_FILE) ? Buffer.from(fs.readFileSync(KEY_FILE, 'utf8').trim(), 'hex') : crypto.randomBytes(32)));
+// 密钥优先级：BUNDLE_KEY 环境变量 -> 随密文包一起部署的 key.txt -> 本地 .bundle-key
+// 该密钥本来就通过 /cloud/key 下发到浏览器，放入服务端资源可实现一键部署且无需平台环境变量
+const KEY_FILE_TXT = process.env.BUNDLE_KEY_FILE || path.join(path.dirname(MANIFEST), 'key.txt');
+function readKeyHex(file) {
+  return fs.existsSync(file) ? (fs.readFileSync(file, 'utf8').trim().match(/^[0-9a-f]{64}$/i)?.[0] || null) : null;
+}
+const resolvedHex = process.env.BUNDLE_KEY?.trim() || readKeyHex(KEY_FILE_TXT) || readKeyHex(KEY_FILE);
+const key = resolvedHex
+  ? Buffer.from(resolvedHex, 'hex')
+  : crypto.randomBytes(32);
 const tickets = new Map(); // nonce -> {sig, at, expires}
 
 function readManifest() {

@@ -75,5 +75,5 @@ function askApi(msg){
  }
  for(const p of pending)urls[p]=tmp[p];
  await import(urls['js/app.js']);
-})().catch(e=>{askApi('加载出错: '+e.message)});
+})().catch(e=>{screen('加载出错: '+(e&&e.message?e.message:String(e))+'<br><small style="color:#ffd7dc">'+(e&&e.stack?e.stack.split('\n')[1]:'')+'</small>')});
 })();

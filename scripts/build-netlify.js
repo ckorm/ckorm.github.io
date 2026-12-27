@@ -13,6 +13,7 @@ const items = [
   [path.join(ROOT, 'public', 'cloud', 'bundle.json'), 'bundle.json'],
   [path.join(ROOT, 'server', 'data', 'bundle-manifest.json'), 'bundle-manifest.json'],
   [path.join(ROOT, 'server', 'data', 'questions.json'), 'questions.json'],
+  [path.join(ROOT, 'server', 'data', '.bundle-key'), 'key.txt'],
 ];
 for (const [src, name] of items) {
   if (!fs.existsSync(src)) throw new Error('缺少构建产物: ' + src);
