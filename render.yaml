@@ -1,0 +1,19 @@
+# Render Blueprint：一键创建后端 Web Service
+# 用法：Render 控制台 -> New -> Blueprint -> 选择仓库 ckorm/game
+services:
+  - type: web
+    name: triangle-lies
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /config
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: BUNDLE_KEY
+        sync: false          # 部署时在 Render 控制台填写（与构建密文时的密钥一致）
+      - key: ALLOW_ORIGIN
+        value: https://ckorm.github.io
+      - key: DEBUG_ENABLED
+        value: "false"
