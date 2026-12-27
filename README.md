@@ -1,5 +1,7 @@
 # 三角谎言
 
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/ckorm/game)
+
 2–6 人社交推理 + 语音 + 投票网页游戏。Three.js 3D 牌桌场景（球头火柴人围坐、提示卡飞入牌堆、领奖台）、SQLite 持久化、云下发密文管线。每轮展示 4 条陈述，其中 1 条是编造的；语音讨论后投票找出谎言，猜对 +1 分，猜错不扣分。
 
 ## 本地运行
@@ -52,6 +54,20 @@ triangle-lies/
 └── local-tools/
     └── debug-console.html   本地独立调试台（git 忽略，仅本机访问）
 ```
+
+## 部署到 Netlify（推荐：单平台同时托管前端 + 后端 + WebSocket）
+
+本项目已适配 **Netlify Server**（长驻 Node 服务，支持 WebSocket，无需自己的机器）。
+
+1. 把 `F:\靶场\triangle-lies-upload` 里的全部内容上传到 `ckorm/game`（见下方上传步骤）
+2. Netlify 控制台 → **Add new site → Import an existing project** → 选 GitHub 仓库 `ckorm/game`
+3. Build settings 由 `netlify.toml` 自动配置：`publish = "public"`、`command = "npm run build:netlify"`、Node 24
+4. **Environment variables** 添加：
+   - `BUNDLE_KEY` = `241dfd2d053686ef4eeab6740b1798d09d2e70cda0524b539f9a5f6472bd5a05`（与构建密文包的密钥一致）
+   - `DEBUG_ENABLED` = `false`（线上不开放调试接口）
+5. Deploy site，Netlify 会同时部署静态密文与 `netlify/server/index.js` 长驻服务；打开 `https://<你的站点>.netlify.app/` 即可玩，同源 `/cloud/*`、`/ws` 全部由 Netlify Server 提供。
+
+> `netlify.toml` 中 `[server]` 指向 `/*`（静态文件优先），`excludedPath = ["/cloud/bundle.json"]` 让密文包走 CDN；`build:netlify` 会把 `bundle.json`、`bundle-manifest.json`、`questions.json` 复制进 `netlify/server/data`。SQLite 存在 `/tmp/game.sqlite`，实例重启会清空，对局本身在内存中不受影响。
 
 ## 上传 GitHub 与部署
 

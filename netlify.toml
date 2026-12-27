@@ -1,0 +1,13 @@
+[build]
+  publish = "public"
+  command = "npm run build:netlify"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[server]
+  path = "/*"
+  excludedPath = ["/cloud/bundle.json"]
+
+  [server.scale]
+    max = 1

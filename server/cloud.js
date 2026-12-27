@@ -9,8 +9,8 @@ const { DatabaseSync } = require('node:sqlite');
 const router = express.Router();
 const DATA = path.join(__dirname, 'data');
 const KEY_FILE = path.join(DATA, '.bundle-key');
-const MANIFEST = path.join(DATA, 'bundle-manifest.json');
-const BUNDLE = path.join(__dirname, '..', 'public', 'cloud', 'bundle.json');
+const MANIFEST = process.env.BUNDLE_MANIFEST || path.join(DATA, 'bundle-manifest.json');
+const BUNDLE = process.env.BUNDLE_FILE || path.join(__dirname, '..', 'public', 'cloud', 'bundle.json');
 const DB_FILE = process.env.DB_PATH || path.join(DATA, 'game.sqlite');
 const db = new DatabaseSync(DB_FILE);
 db.exec(`CREATE TABLE IF NOT EXISTS cloud_verifications (
@@ -21,7 +21,9 @@ db.exec(`CREATE TABLE IF NOT EXISTS cloud_verifications (
 // 密钥优先取 BUNDLE_KEY 环境变量（部署平台配置），否则读取本地构建密钥文件
 const key = process.env.BUNDLE_KEY
   ? Buffer.from(process.env.BUNDLE_KEY.trim(), 'hex')
-  : (fs.existsSync(KEY_FILE) ? Buffer.from(fs.readFileSync(KEY_FILE, 'utf8').trim(), 'hex') : crypto.randomBytes(32));
+  : (process.env.NETLIFY
+    ? (() => { throw new Error('缺少 BUNDLE_KEY 环境变量：Netlify Server 必须配置与前端密文包一致的密钥'); })()
+    : (fs.existsSync(KEY_FILE) ? Buffer.from(fs.readFileSync(KEY_FILE, 'utf8').trim(), 'hex') : crypto.randomBytes(32)));
 const tickets = new Map(); // nonce -> {sig, at, expires}
 
 function readManifest() {
